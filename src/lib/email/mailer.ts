@@ -8,7 +8,7 @@ export interface OutboundEmailRecord {
   subject: string;
   language: SupportedLanguage;
   actionUrl: string;
-  kind: "verify-email" | "password-reset" | "broadcast";
+  kind: "verify-email" | "password-reset" | "sign-in" | "broadcast";
   sentAt: Date;
 }
 
@@ -133,7 +133,7 @@ async function deliverEmail({
   text: string;
   language: SupportedLanguage;
   actionUrl: string;
-  kind: "verify-email" | "password-reset";
+  kind: "verify-email" | "password-reset" | "sign-in";
 }): Promise<void> {
   const env = getEnv();
 
@@ -226,6 +226,71 @@ export async function sendPasswordResetEmail(params: {
     language: params.language,
     actionUrl: params.resetUrl,
     kind: "password-reset",
+  });
+}
+
+export async function sendSignInNotificationEmail(params: {
+  to: string;
+  name: string;
+  language: SupportedLanguage;
+  provider: "google" | "credentials";
+  dashboardUrl: string;
+  resetUrl: string;
+}): Promise<void> {
+  const safeName = escapeHtml(params.name);
+  const safeDashboard = escapeHtml(params.dashboardUrl);
+  const safeReset = escapeHtml(params.resetUrl);
+  const timeStr = new Intl.DateTimeFormat(params.language === "ml" ? "ml-IN" : "en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Kolkata",
+  }).format(new Date());
+  const methodEn = params.provider === "google" ? "Google Sign-In" : "Email & Password";
+  const methodMl = params.provider === "google" ? "ഗൂഗിൾ സൈൻ-ഇൻ" : "ഇമെയിലും പാസ്‌വേഡും";
+
+  const subject =
+    params.language === "ml"
+      ? "ത്രിപുര ഓഫ്‌സെറ്റ്സ് — പുതിയ അക്കൗണ്ട് ലോഗിൻ അറിയിപ്പ്"
+      : "Thripura Offsets — New Sign-In to Your Account";
+
+  const text =
+    params.language === "ml"
+      ? `നമസ്കാരം ${params.name},\n\nനിങ്ങളുടെ ത്രിപുര ഓഫ്‌സെറ്റ്സ് അക്കൗണ്ടിലേക്ക് (${methodMl}) ${timeStr} (IST) സമയത്ത് പുതിയ ലോഗിൻ നടന്നിട്ടുണ്ട്.\n\nഡാഷ്ബോർഡ് തുറക്കുക: ${params.dashboardUrl}\nഇത് നിങ്ങളല്ലെങ്കിൽ ഉടൻ പാസ്‌വേഡ് മാറ്റുക: ${params.resetUrl}`
+      : `Hello ${params.name},\n\nA new sign-in (${methodEn}) to your Thripura Offsets account occurred on ${timeStr} (IST).\n\nOpen Dashboard: ${params.dashboardUrl}\nIf this wasn't you, reset your password immediately: ${params.resetUrl}`;
+
+  const html =
+    params.language === "ml"
+      ? `
+      <div style="font-family: 'Noto Sans Malayalam', Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; color: #0f172a;">
+        <h2 style="color: #0f2942;">ത്രിപുര ഓഫ്‌സെറ്റ്സ്</h2>
+        <p>നമസ്കാരം ${safeName},</p>
+        <p>നിങ്ങളുടെ അക്കൗണ്ടിലേക്ക് <strong>${escapeHtml(methodMl)}</strong> വഴി പുതിയ സൈൻ-ഇൻ നടന്നിട്ടുണ്ട് (${escapeHtml(timeStr)} IST).</p>
+        <p style="margin: 24px 0;">
+          <a href="${safeDashboard}" style="background-color: #0f2942; color: #ffffff; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 600;">ഡാഷ്ബോർഡ് തുറക്കുക</a>
+        </p>
+        <p style="font-size: 13px; color: #475569;">ഇത് നിങ്ങളല്ലെങ്കിൽ ഉടൻ <a href="${safeReset}" style="color: #c25e00;">പാസ്‌വേഡ് പുനഃസജ്ജമാക്കുക</a>.</p>
+      </div>
+    `
+      : `
+      <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; color: #0f172a;">
+        <h2 style="color: #0f2942;">Thripura Offsets</h2>
+        <p>Hello ${safeName},</p>
+        <p>There was a new sign-in (<strong>${escapeHtml(methodEn)}</strong>) to your Thripura Offsets account on ${escapeHtml(timeStr)} IST.</p>
+        <p style="margin: 24px 0;">
+          <a href="${safeDashboard}" style="background-color: #0f2942; color: #ffffff; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 600;">Open Dashboard</a>
+        </p>
+        <p style="font-size: 13px; color: #475569;">If this wasn't you, please <a href="${safeReset}" style="color: #c25e00;">reset your password</a> immediately.</p>
+      </div>
+    `;
+
+  await deliverEmail({
+    to: params.to,
+    subject,
+    html,
+    text,
+    language: params.language,
+    actionUrl: params.dashboardUrl,
+    kind: "sign-in",
   });
 }
 

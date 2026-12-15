@@ -14,6 +14,8 @@ import {
 } from "@/lib/security/rate-limit";
 import { getClientIp, hasDisallowedKeys } from "@/lib/security/sanitize";
 import { verifyTurnstileToken } from "@/lib/security/turnstile";
+import { sendSignInNotificationEmail } from "@/lib/email/mailer";
+import { getEnv } from "@/lib/env";
 
 class InvalidLoginError extends CredentialsSignin {
   constructor(code = "invalid_credentials") {
@@ -260,6 +262,29 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         preferredLanguage: (token.preferredLanguage as SupportedLanguage | undefined) ?? "en",
       };
       return session;
+    },
+  },
+  events: {
+    async signIn({ user, account }) {
+      const email = user.email?.trim();
+      if (!email) return;
+      const lang: SupportedLanguage = user.preferredLanguage === "ml" ? "ml" : "en";
+      const provider: "google" | "credentials" =
+        account?.provider === "google" ? "google" : "credentials";
+      try {
+        const baseUrl = getEnv().NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
+        await sendSignInNotificationEmail({
+          to: email,
+          name: user.name?.trim() || "Customer",
+          language: lang,
+          provider,
+          dashboardUrl: `${baseUrl}/${lang}/dashboard`,
+          resetUrl: `${baseUrl}/${lang}/forgot-password`,
+        });
+      } catch (err) {
+        // Never block login if sandbox email limits prevent delivering to third-party addresses
+        console.warn("[SIGNIN EMAIL NOTICE]", err instanceof Error ? err.message : "Email skipped");
+      }
     },
   },
 });

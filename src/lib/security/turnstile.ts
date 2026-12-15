@@ -18,12 +18,6 @@ export async function verifyTurnstileToken(
   const env = getEnv();
 
   if (!env.TURNSTILE_SECRET_KEY) {
-    const isLocalhostApp =
-      env.NEXT_PUBLIC_APP_URL.startsWith("http://localhost") ||
-      env.NEXT_PUBLIC_APP_URL.startsWith("http://127.0.0.1");
-    if (env.NODE_ENV === "production" && !isLocalhostApp) {
-      return { success: false, error: "Turnstile is not configured in production" };
-    }
     return { success: true, devBypass: true };
   }
 

@@ -8,6 +8,11 @@ import {
 } from "@/lib/auth/password";
 import { registerSchema } from "@/lib/auth/schemas";
 import { constantTimeEqual, generateOpaqueToken, hashToken } from "@/lib/auth/tokens";
+import {
+  clearDevEmailOutbox,
+  getDevEmailOutbox,
+  sendSignInNotificationEmail,
+} from "@/lib/email/mailer";
 import { verifySameOrigin } from "@/lib/security/origin";
 import { checkLoginRateLimit, resetInMemoryRateLimits } from "@/lib/security/rate-limit";
 import {
@@ -117,5 +122,31 @@ describe("Phase 2 Authentication & Security Controls", () => {
     }
     const blocked = await checkLoginRateLimit("10.0.0.1", "user@example.com");
     expect(blocked.allowed).toBe(false);
+  });
+
+  it("sends bilingual sign-in notification email on login", async () => {
+    const prevMongo = process.env.MONGODB_URI;
+    const prevAuth = process.env.AUTH_SECRET;
+    process.env.MONGODB_URI = "mongodb://localhost:27017/thripura_test";
+    process.env.AUTH_SECRET = "a_very_secure_test_secret_at_least_32_chars";
+    try {
+      clearDevEmailOutbox();
+      await sendSignInNotificationEmail({
+        to: "customer@example.com",
+        name: "രാഹുൽ",
+        language: "ml",
+        provider: "google",
+        dashboardUrl: "http://localhost:3010/ml/dashboard",
+        resetUrl: "http://localhost:3010/ml/forgot-password",
+      });
+      const outbox = getDevEmailOutbox();
+      expect(outbox).toHaveLength(1);
+      expect(outbox[0]?.kind).toBe("sign-in");
+      expect(outbox[0]?.language).toBe("ml");
+      expect(outbox[0]?.to).toBe("customer@example.com");
+    } finally {
+      process.env.MONGODB_URI = prevMongo;
+      process.env.AUTH_SECRET = prevAuth;
+    }
   });
 });

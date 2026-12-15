@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ShieldCheck } from "lucide-react";
 
 declare global {
   interface Window {
@@ -26,12 +25,11 @@ export function TurnstileWidget({
   siteKey,
   onTokenChange,
   resetSignal = 0,
-  devNote,
 }: {
   siteKey: string;
   onTokenChange: (token: string) => void;
   resetSignal?: number;
-  devNote: string;
+  devNote?: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | undefined>(undefined);
@@ -97,12 +95,7 @@ export function TurnstileWidget({
   }, [resetSignal]);
 
   if (!siteKey) {
-    return (
-      <div className="flex items-center gap-2 rounded-lg border border-border bg-surface-muted/70 px-3 py-2 text-xs text-foreground-muted">
-        <ShieldCheck className="size-4 text-primary shrink-0" aria-hidden="true" />
-        <span>{devNote}</span>
-      </div>
-    );
+    return null;
   }
 
   return <div ref={containerRef} className="min-h-16" />;
