@@ -1,0 +1,6 @@
+.next
+node_modules
+coverage
+dist
+out
+next-env.d.ts
