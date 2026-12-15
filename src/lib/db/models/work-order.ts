@@ -20,6 +20,8 @@ export interface IWorkOrder {
   attachments: IMessageAttachment[];
   status: WorkOrderStatus;
   paymentStatus: WorkOrderPaymentStatus;
+  quotedAmount?: number | null;
+  paymentNote: string;
   adminNote: string;
   adminAttachments: IMessageAttachment[];
   createdAt: Date;
@@ -103,6 +105,17 @@ const workOrderSchema = new Schema<IWorkOrder>(
       enum: ["unpaid", "partial", "paid"],
       required: true,
       default: "unpaid",
+    },
+    quotedAmount: {
+      type: Number,
+      default: null,
+      min: 0,
+    },
+    paymentNote: {
+      type: String,
+      trim: true,
+      maxlength: 300,
+      default: "",
     },
     adminNote: {
       type: String,

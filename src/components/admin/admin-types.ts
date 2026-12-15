@@ -138,6 +138,9 @@ export interface AdminLabels {
   customerWorksCount: string;
   orderStatusLabel: string;
   paymentStatusLabel: string;
+  orderQuotedAmountLabel: string;
+  orderPaymentNoteLabel: string;
+  orderPaymentNotePlaceholder: string;
   orderAdminNoteLabel: string;
   orderAdminNotePlaceholder: string;
   orderRecordVoiceReply: string;

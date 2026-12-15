@@ -67,6 +67,15 @@ export const updateWorkOrderStatusSchema = z
   .object({
     status: z.enum(WORK_ORDER_STATUSES),
     paymentStatus: z.enum(WORK_ORDER_PAYMENT_STATUSES).optional(),
+    quotedAmount: z.number().min(0).max(10_000_000).nullable().optional(),
+    paymentNote: z
+      .string()
+      .trim()
+      .max(300)
+      .refine((val) => !hasUnsafeControlChars(val, { allowNewlines: false }), {
+        message: "Payment note contains unsupported control characters.",
+      })
+      .optional(),
     adminNote: z
       .string()
       .trim()
@@ -95,6 +104,8 @@ export interface WorkOrderDto {
   attachments: IWorkOrder["attachments"];
   status: WorkOrderStatus;
   paymentStatus: WorkOrderPaymentStatus;
+  quotedAmount: number | null;
+  paymentNote: string;
   adminNote: string;
   adminAttachments: IWorkOrder["attachments"];
   createdAt: string;
@@ -133,6 +144,8 @@ export function serializeWorkOrder(
     })),
     status: doc.status,
     paymentStatus: doc.paymentStatus ?? "unpaid",
+    quotedAmount: typeof doc.quotedAmount === "number" ? doc.quotedAmount : null,
+    paymentNote: doc.paymentNote ?? "",
     adminNote: doc.adminNote ?? "",
     adminAttachments: (doc.adminAttachments ?? []).map((a) => ({
       url: a.url,

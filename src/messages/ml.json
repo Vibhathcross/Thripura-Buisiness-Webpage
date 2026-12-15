@@ -168,6 +168,8 @@
     "status_completed": "പൂർത്തിയായി",
     "status_cancelled": "റദ്ദാക്കി",
     "paymentStatusLabel": "പേയ്‌മെന്റ്",
+    "quotedAmountLabel": "നിശ്ചയിച്ച തുക",
+    "paymentNoteLabel": "പേയ്‌മെന്റ് / അഡ്വാൻസ് വിവരം",
     "payment_unpaid": "നൽകിയിട്ടില്ല",
     "payment_partial": "അഡ്വാൻസ് / ഭാഗികം",
     "payment_paid": "പൂർണ്ണമായി നൽകി"
@@ -365,6 +367,9 @@
     "orderRemoveVoiceReply": "വോയ്സ് നീക്കം ചെയ്യുക",
     "orderUpdateButton": "സ്ഥിതിയും മറുപടിയും സേവ് ചെയ്യുക",
     "orderStatusUpdated": "ജോലി ഓർഡർ സ്ഥിതി പുതുക്കി.",
+    "orderQuotedAmountLabel": "നിശ്ചയിച്ച തുക (₹)",
+    "orderPaymentNoteLabel": "പേയ്‌മെന്റ് / അഡ്വാൻസ് കുറിപ്പ്",
+    "orderPaymentNotePlaceholder": "ഉദാ: ₹1,000 അഡ്വാൻസ് UPI വഴി നൽകി",
     "orderQuickConfirm": "ഓർഡർ സ്ഥിരീകരിക്കുക",
     "orderDeleteConfirm": "ഈ ജോലി ഓർഡർ രേഖയും ഫയലുകളും നീക്കം ചെയ്യണമെന്ന് ഉറപ്പാണോ?",
     "ordersAllPayments": "എല്ലാ പേയ്‌മെന്റുകളും",

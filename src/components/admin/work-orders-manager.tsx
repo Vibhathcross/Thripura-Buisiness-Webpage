@@ -52,6 +52,8 @@ const PAYMENT_STATUS_BADGE: Record<WorkOrderPaymentStatus, string> = {
 interface OrderDraft {
   status: WorkOrderStatus;
   paymentStatus: WorkOrderPaymentStatus;
+  quotedAmount: string;
+  paymentNote: string;
   note: string;
   existingAttachments: ChatAttachmentDto[];
   pendingAudioBlob: Blob | null;
@@ -131,6 +133,8 @@ export function WorkOrdersManager({ locale, labels }: { locale: AppLocale; label
           map[o.id] = {
             status: o.status,
             paymentStatus: o.paymentStatus ?? "unpaid",
+            quotedAmount: typeof o.quotedAmount === "number" ? String(o.quotedAmount) : "",
+            paymentNote: o.paymentNote ?? "",
             note: o.adminNote ?? "",
             existingAttachments: o.adminAttachments ?? [],
             pendingAudioBlob: null,
@@ -245,6 +249,17 @@ export function WorkOrdersManager({ locale, labels }: { locale: AppLocale; label
     const nextStatus = overrideStatus ?? current!.status;
     const nextPayment = current?.paymentStatus ?? "unpaid";
     const nextNote = current?.note ?? "";
+    const rawQuote = current?.quotedAmount?.trim() ?? "";
+    let parsedQuote: number | null = null;
+    if (rawQuote) {
+      const n = Number(rawQuote);
+      if (!Number.isFinite(n) || n < 0 || n > 10_000_000) {
+        showToast("Quoted price must be between 0 and 10,000,000.", "error");
+        return;
+      }
+      parsedQuote = Math.round(n * 100) / 100;
+    }
+    const nextPaymentNote = (current?.paymentNote ?? "").trim();
 
     setSavingId(orderId);
     try {
@@ -274,6 +289,8 @@ export function WorkOrdersManager({ locale, labels }: { locale: AppLocale; label
         body: JSON.stringify({
           status: nextStatus,
           paymentStatus: nextPayment,
+          quotedAmount: parsedQuote,
+          paymentNote: nextPaymentNote,
           adminNote: nextNote,
           adminAttachments: finalAttachments,
         }),
@@ -293,6 +310,9 @@ export function WorkOrdersManager({ locale, labels }: { locale: AppLocale; label
         [orderId]: {
           status: data.item!.status,
           paymentStatus: data.item!.paymentStatus,
+          quotedAmount:
+            typeof data.item!.quotedAmount === "number" ? String(data.item!.quotedAmount) : "",
+          paymentNote: data.item!.paymentNote ?? "",
           note: data.item!.adminNote,
           existingAttachments: data.item!.adminAttachments ?? [],
           pendingAudioBlob: null,
@@ -351,6 +371,8 @@ export function WorkOrdersManager({ locale, labels }: { locale: AppLocale; label
     const draft = drafts[order.id] ?? {
       status: order.status,
       paymentStatus: order.paymentStatus,
+      quotedAmount: typeof order.quotedAmount === "number" ? String(order.quotedAmount) : "",
+      paymentNote: order.paymentNote ?? "",
       note: order.adminNote,
       existingAttachments: order.adminAttachments ?? [],
       pendingAudioBlob: null,
@@ -563,6 +585,55 @@ export function WorkOrdersManager({ locale, labels }: { locale: AppLocale; label
                   }))
                 }
                 placeholder={labels.orderAdminNotePlaceholder}
+                className="h-10 w-full rounded-md border border-border-strong bg-surface px-3 text-base sm:text-sm text-foreground"
+              />
+            </div>
+
+            <div className="sm:col-span-4 space-y-1">
+              <label
+                htmlFor={`quote-${order.id}`}
+                className="block text-xs font-medium text-foreground-secondary"
+              >
+                {labels.orderQuotedAmountLabel}
+              </label>
+              <input
+                id={`quote-${order.id}`}
+                type="number"
+                inputMode="decimal"
+                min={0}
+                max={10000000}
+                step="0.01"
+                value={draft.quotedAmount}
+                onChange={(e) =>
+                  setDrafts((prev) => ({
+                    ...prev,
+                    [order.id]: { ...draft, quotedAmount: e.target.value },
+                  }))
+                }
+                placeholder="₹ 2500"
+                className="h-10 w-full rounded-md border border-border-strong bg-surface px-3 text-base sm:text-sm text-foreground"
+              />
+            </div>
+
+            <div className="sm:col-span-8 space-y-1">
+              <label
+                htmlFor={`paynote-${order.id}`}
+                className="block text-xs font-medium text-foreground-secondary"
+              >
+                {labels.orderPaymentNoteLabel}
+              </label>
+              <input
+                id={`paynote-${order.id}`}
+                type="text"
+                value={draft.paymentNote}
+                maxLength={300}
+                onChange={(e) =>
+                  setDrafts((prev) => ({
+                    ...prev,
+                    [order.id]: { ...draft, paymentNote: e.target.value },
+                  }))
+                }
+                placeholder={labels.orderPaymentNotePlaceholder}
                 className="h-10 w-full rounded-md border border-border-strong bg-surface px-3 text-base sm:text-sm text-foreground"
               />
             </div>

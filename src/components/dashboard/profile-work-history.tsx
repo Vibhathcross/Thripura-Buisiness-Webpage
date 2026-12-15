@@ -30,6 +30,8 @@ export interface ProfileWorkHistoryLabels {
   colSubmitted: string;
   adminNoteLabel: string;
   paymentStatusLabel: string;
+  quotedAmountLabel: string;
+  paymentNoteLabel: string;
   statusMap: Record<WorkOrderStatus, string>;
   paymentMap: Record<WorkOrderPaymentStatus, string>;
 }
@@ -197,8 +199,20 @@ export function ProfileWorkHistory({
                       >
                         {labels.paymentStatusLabel}: {labels.paymentMap[order.paymentStatus]}
                       </span>
+                      {typeof order.quotedAmount === "number" ? (
+                        <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
+                          {labels.quotedAmountLabel}: ₹{order.quotedAmount.toLocaleString("en-IN")}
+                        </span>
+                      ) : null}
                     </div>
                   </div>
+
+                  {order.paymentNote ? (
+                    <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-foreground">
+                      <span className="font-semibold">{labels.paymentNoteLabel}: </span>
+                      <span>{order.paymentNote}</span>
+                    </div>
+                  ) : null}
 
                   <div className="space-y-2 text-sm">
                     <p className="font-medium text-foreground">{labels.colWorkNote}:</p>

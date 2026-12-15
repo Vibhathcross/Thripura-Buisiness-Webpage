@@ -128,6 +128,8 @@ async function DashboardContent({ locale }: { locale: AppLocale }) {
           colSubmitted: tDashboard("colSubmitted"),
           adminNoteLabel: tDashboard("adminNoteLabel"),
           paymentStatusLabel: tDashboard("paymentStatusLabel"),
+          quotedAmountLabel: tDashboard("quotedAmountLabel"),
+          paymentNoteLabel: tDashboard("paymentNoteLabel"),
           statusMap: {
             submitted: tDashboard("status_submitted"),
             confirmed: tDashboard("status_confirmed"),

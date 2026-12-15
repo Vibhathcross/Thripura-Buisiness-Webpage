@@ -57,8 +57,23 @@ export async function generateMetadata({
     openGraph: {
       title: t("title"),
       description: t("description"),
+      siteName: resolvedLocale === "ml" ? "ത്രിപുര ഓഫ്‌സെറ്റ്സ്" : "Thripura Offsets",
       locale: resolvedLocale === "ml" ? "ml_IN" : "en_US",
       type: "website",
+      images: [
+        {
+          url: "/images/showcase-offset.jpg",
+          width: 1200,
+          height: 675,
+          alt: resolvedLocale === "ml" ? "ത്രിപുര ഓഫ്‌സെറ്റ്സ്" : "Thripura Offsets",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: t("title"),
+      description: t("description"),
+      images: ["/images/showcase-offset.jpg"],
     },
   };
 }

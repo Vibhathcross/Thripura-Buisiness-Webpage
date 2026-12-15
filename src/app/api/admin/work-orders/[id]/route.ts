@@ -30,6 +30,12 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   if (parsed.data.paymentStatus !== undefined) {
     setFields.paymentStatus = parsed.data.paymentStatus;
   }
+  if (parsed.data.quotedAmount !== undefined) {
+    setFields.quotedAmount = parsed.data.quotedAmount;
+  }
+  if (parsed.data.paymentNote !== undefined) {
+    setFields.paymentNote = parsed.data.paymentNote;
+  }
   if (parsed.data.adminAttachments !== undefined) {
     setFields.adminAttachments = parsed.data.adminAttachments;
   }
@@ -68,18 +74,26 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   }
 
   const replyAttachments = parsed.data.adminAttachments ?? [];
-  const paymentChanged = Boolean(parsed.data.paymentStatus);
-  // Push status confirmation / payment / optional text or voice reply into the customer's private chat
+  const paymentOrQuoteChanged =
+    Boolean(parsed.data.paymentStatus) ||
+    parsed.data.quotedAmount !== undefined ||
+    Boolean(parsed.data.paymentNote);
+  // Push status confirmation / payment / quote / optional text or voice reply into the customer's private chat
   if (
     parsed.data.status === "confirmed" ||
     parsed.data.adminNote ||
     replyAttachments.length > 0 ||
-    paymentChanged
+    paymentOrQuoteChanged
   ) {
     const customerConv = await getOrCreateCustomerConversation(updated.userId.toString());
     const serviceLabel = updated.serviceTitle?.en || "Service Order";
     const statusText = updated.status.replace("_", " ").toUpperCase();
-    const paymentLine = `\nPayment: ${updated.paymentStatus.toUpperCase()}`;
+    const quotePart =
+      typeof updated.quotedAmount === "number"
+        ? ` • Quote: ₹${updated.quotedAmount.toLocaleString("en-IN")}`
+        : "";
+    const paymentNotePart = updated.paymentNote ? ` (${updated.paymentNote})` : "";
+    const paymentLine = `\nPayment: ${updated.paymentStatus.toUpperCase()}${quotePart}${paymentNotePart}`;
     const replyLine = parsed.data.adminNote ? `\n${parsed.data.adminNote}` : "";
     await createAndBroadcastMessage({
       conversation: customerConv,

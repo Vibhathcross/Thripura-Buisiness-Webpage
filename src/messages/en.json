@@ -168,6 +168,8 @@
     "status_completed": "Completed",
     "status_cancelled": "Cancelled",
     "paymentStatusLabel": "Payment",
+    "quotedAmountLabel": "Quoted Price",
+    "paymentNoteLabel": "Payment / Advance Note",
     "payment_unpaid": "Unpaid",
     "payment_partial": "Advance / Partial",
     "payment_paid": "Paid"
@@ -365,6 +367,9 @@
     "orderRemoveVoiceReply": "Remove Voice Reply",
     "orderUpdateButton": "Save Status / Reply",
     "orderStatusUpdated": "Work order status updated.",
+    "orderQuotedAmountLabel": "Quoted Price (₹)",
+    "orderPaymentNoteLabel": "Payment / Advance Note",
+    "orderPaymentNotePlaceholder": "e.g. ₹1,000 advance paid via UPI",
     "orderQuickConfirm": "Confirm Order",
     "orderDeleteConfirm": "Delete this work order record and its attachments?",
     "ordersAllPayments": "All Payments",

@@ -86,6 +86,8 @@ describe("Service Bookings, Voice Notes, Work History & Payment Tracking", () =>
       updateWorkOrderStatusSchema.safeParse({
         status: "confirmed",
         paymentStatus: "partial",
+        quotedAmount: 2500,
+        paymentNote: "₹1,000 advance paid via UPI",
         adminNote: "ഓർഡർ സ്ഥിരീകരിച്ചു. പ്രിന്റിംഗ് നാളെ ആരംഭിക്കും.",
         adminAttachments: [
           {
