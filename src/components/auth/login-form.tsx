@@ -43,11 +43,15 @@ export function LoginForm({
   labels,
   initialErrorCode,
   callbackUrl,
+  initialGoogleEnabled = false,
+  initialTurnstileSiteKey = "",
 }: {
   locale: AppLocale;
   labels: LoginLabels;
   initialErrorCode?: string;
   callbackUrl?: string;
+  initialGoogleEnabled?: boolean;
+  initialTurnstileSiteKey?: string;
 }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -56,8 +60,8 @@ export function LoginForm({
   const [turnstileToken, setTurnstileToken] = useState("");
   const [showTurnstile, setShowTurnstile] = useState(false);
   const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
-  const [googleEnabled, setGoogleEnabled] = useState(false);
-  const [turnstileSiteKey, setTurnstileSiteKey] = useState("");
+  const [googleEnabled, setGoogleEnabled] = useState(initialGoogleEnabled);
+  const [turnstileSiteKey, setTurnstileSiteKey] = useState(initialTurnstileSiteKey);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(
     initialErrorCode === "OAuthAccountNotLinked" ? labels.oauthUnverifiedError : null,
@@ -174,16 +178,19 @@ export function LoginForm({
           />
 
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-            <label className="inline-flex items-center gap-2 cursor-pointer text-foreground-secondary">
+            <label className="inline-flex min-h-11 items-center gap-2.5 py-1 cursor-pointer text-foreground-secondary">
               <input
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="size-4 rounded border-border-strong"
+                className="size-5 sm:size-4 rounded border-border-strong"
               />
               <span>{labels.rememberMe}</span>
             </label>
-            <Link href="/forgot-password" className="font-medium text-primary hover:underline">
+            <Link
+              href="/forgot-password"
+              className="inline-flex min-h-11 items-center font-medium text-primary hover:underline"
+            >
               {labels.forgotPasswordLink}
             </Link>
           </div>

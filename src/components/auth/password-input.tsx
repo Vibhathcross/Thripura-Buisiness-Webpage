@@ -44,7 +44,7 @@ export function PasswordInput({
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy || undefined}
           className={cn(
-            "h-11 w-full rounded-lg border bg-surface pl-3.5 pr-11 text-sm text-foreground placeholder:text-foreground-muted transition-colors",
+            "h-11 w-full rounded-lg border bg-surface pl-3.5 pr-12 text-base sm:text-sm text-foreground placeholder:text-foreground-muted transition-colors",
             error
               ? "border-danger focus-visible:outline-danger"
               : "border-border-strong focus-visible:border-primary",
@@ -57,7 +57,7 @@ export function PasswordInput({
           onClick={() => setVisible((prev) => !prev)}
           aria-label={visible ? hideLabel : showLabel}
           title={visible ? hideLabel : showLabel}
-          className="absolute inset-y-0 right-1.5 my-auto inline-flex size-8 items-center justify-center rounded-md text-foreground-muted hover:bg-surface-muted hover:text-foreground cursor-pointer"
+          className="absolute inset-y-0 right-0.5 my-auto inline-flex size-10 items-center justify-center rounded-md text-foreground-muted hover:bg-surface-muted hover:text-foreground cursor-pointer"
         >
           {visible ? (
             <EyeOff className="size-4" aria-hidden="true" />

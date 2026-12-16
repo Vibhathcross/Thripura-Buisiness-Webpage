@@ -16,12 +16,18 @@ async function LoginContent({
   const tAuth = await getTranslations({ locale, namespace: "Auth" });
   const tNav = await getTranslations({ locale, namespace: "Nav" });
   const resolved = await searchParams;
+  const initialGoogleEnabled = Boolean(
+    process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET,
+  );
+  const initialTurnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
   return (
     <LoginForm
       locale={locale}
       initialErrorCode={resolved.error}
       callbackUrl={resolved.callbackUrl}
+      initialGoogleEnabled={initialGoogleEnabled}
+      initialTurnstileSiteKey={initialTurnstileSiteKey}
       labels={{
         title: tAuth("loginTitle"),
         subtitle: tAuth("loginSubtitle"),

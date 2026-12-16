@@ -63,6 +63,10 @@ export function Header({
     }
   };
 
+  const handleMobileNavClick = () => {
+    setTimeout(closeMobileMenu, 50);
+  };
+
   const handleLogout = async () => {
     closeMobileMenu();
     await signOut({ callbackUrl: `/${locale}/login` });
@@ -164,7 +168,7 @@ export function Header({
               popoverTargetAction="toggle"
               aria-controls="mobile-site-menu"
               aria-label={labels.menu}
-              className="inline-flex size-8 sm:size-9 items-center justify-center rounded-lg border border-border bg-surface text-foreground hover:bg-surface-muted cursor-pointer"
+              className="inline-flex size-10 sm:size-9 items-center justify-center rounded-lg border border-border bg-surface text-foreground hover:bg-surface-muted cursor-pointer"
             >
               <Menu className="size-4" aria-hidden="true" />
             </button>
@@ -179,10 +183,10 @@ export function Header({
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    onClick={closeMobileMenu}
+                    onClick={handleMobileNavClick}
                     aria-current={item.active ? "page" : undefined}
                     className={cn(
-                      "block rounded-lg px-3 py-2.5 text-sm font-medium",
+                      "min-h-11 flex items-center rounded-lg px-3 py-2.5 text-sm font-medium",
                       item.active
                         ? "bg-primary/10 text-primary font-semibold"
                         : "text-foreground hover:bg-surface-muted",
@@ -196,10 +200,10 @@ export function Header({
                 <li className="border-t border-border pt-2 mt-2 space-y-1.5">
                   <Link
                     href="/dashboard"
-                    onClick={closeMobileMenu}
+                    onClick={handleMobileNavClick}
                     className={buttonClassName({
                       variant: "outline",
-                      size: "sm",
+                      size: "md",
                       className: "w-full justify-start",
                     })}
                   >
@@ -209,10 +213,10 @@ export function Header({
                   {user.role === "admin" ? (
                     <Link
                       href="/admin"
-                      onClick={closeMobileMenu}
+                      onClick={handleMobileNavClick}
                       className={buttonClassName({
                         variant: "primary",
-                        size: "sm",
+                        size: "md",
                         className: "w-full justify-start",
                       })}
                     >
@@ -222,7 +226,7 @@ export function Header({
                   ) : null}
                   <Button
                     variant="ghost"
-                    size="sm"
+                    size="md"
                     onClick={handleLogout}
                     className="w-full justify-start text-danger"
                   >
@@ -234,10 +238,10 @@ export function Header({
                 <li className="border-t border-border pt-2 mt-2 flex gap-2">
                   <Link
                     href="/login"
-                    onClick={closeMobileMenu}
+                    onClick={handleMobileNavClick}
                     className={buttonClassName({
                       variant: "outline",
-                      size: "sm",
+                      size: "md",
                       className: "flex-1",
                     })}
                   >
@@ -245,10 +249,10 @@ export function Header({
                   </Link>
                   <Link
                     href="/register"
-                    onClick={closeMobileMenu}
+                    onClick={handleMobileNavClick}
                     className={buttonClassName({
                       variant: "accent",
-                      size: "sm",
+                      size: "md",
                       className: "flex-1",
                     })}
                   >

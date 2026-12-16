@@ -22,7 +22,7 @@ export function LanguageToggle({ locale, ariaLabel }: { locale: AppLocale; ariaL
     <div
       role="group"
       aria-label={ariaLabel}
-      className="inline-flex h-8 sm:h-9 items-center rounded-lg border border-border bg-surface-muted p-0.5 text-[11px] sm:text-xs font-semibold"
+      className="inline-flex h-10 sm:h-9 items-center rounded-lg border border-border bg-surface-muted p-0.5 text-[11px] sm:text-xs font-semibold"
     >
       <button
         type="button"
@@ -30,7 +30,7 @@ export function LanguageToggle({ locale, ariaLabel }: { locale: AppLocale; ariaL
         onClick={() => switchTo("en")}
         aria-pressed={locale === "en"}
         className={cn(
-          "h-6.5 sm:h-7 rounded-md px-2 sm:px-2.5 transition-colors cursor-pointer",
+          "h-8.5 sm:h-7 rounded-md px-2.5 transition-colors cursor-pointer",
           locale === "en"
             ? "bg-primary text-primary-foreground shadow-xs"
             : "text-foreground-secondary hover:text-foreground",
@@ -44,7 +44,7 @@ export function LanguageToggle({ locale, ariaLabel }: { locale: AppLocale; ariaL
         onClick={() => switchTo("ml")}
         aria-pressed={locale === "ml"}
         className={cn(
-          "h-6.5 sm:h-7 rounded-md px-2 sm:px-2.5 transition-colors cursor-pointer font-malayalam",
+          "h-8.5 sm:h-7 rounded-md px-2.5 transition-colors cursor-pointer font-malayalam",
           locale === "ml"
             ? "bg-primary text-primary-foreground shadow-xs"
             : "text-foreground-secondary hover:text-foreground",

@@ -41,15 +41,25 @@ export interface RegisterLabels {
   strength: PasswordStrengthLabels;
 }
 
-export function RegisterForm({ locale, labels }: { locale: AppLocale; labels: RegisterLabels }) {
+export function RegisterForm({
+  locale,
+  labels,
+  initialGoogleEnabled = false,
+  initialTurnstileSiteKey = "",
+}: {
+  locale: AppLocale;
+  labels: RegisterLabels;
+  initialGoogleEnabled?: boolean;
+  initialTurnstileSiteKey?: string;
+}) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
   const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
-  const [googleEnabled, setGoogleEnabled] = useState(false);
-  const [turnstileSiteKey, setTurnstileSiteKey] = useState("");
+  const [googleEnabled, setGoogleEnabled] = useState(initialGoogleEnabled);
+  const [turnstileSiteKey, setTurnstileSiteKey] = useState(initialTurnstileSiteKey);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);

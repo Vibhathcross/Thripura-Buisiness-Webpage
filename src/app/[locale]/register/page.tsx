@@ -13,11 +13,17 @@ export default async function RegisterPage({ params }: { params: Promise<{ local
 
   const tAuth = await getTranslations({ locale, namespace: "Auth" });
   const tNav = await getTranslations({ locale, namespace: "Nav" });
+  const initialGoogleEnabled = Boolean(
+    process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET,
+  );
+  const initialTurnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
       <RegisterForm
         locale={locale}
+        initialGoogleEnabled={initialGoogleEnabled}
+        initialTurnstileSiteKey={initialTurnstileSiteKey}
         labels={{
           title: tAuth("registerTitle"),
           subtitle: tAuth("registerSubtitle"),

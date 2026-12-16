@@ -74,7 +74,7 @@ export function ThemeToggle({
       onClick={handleToggle}
       aria-label={scheme === "dark" ? switchToLightLabel : switchToDarkLabel}
       title={scheme === "dark" ? switchToLightLabel : switchToDarkLabel}
-      className="inline-flex size-8 sm:size-9 items-center justify-center rounded-lg border border-border bg-surface text-foreground hover:bg-surface-muted cursor-pointer transition-colors"
+      className="inline-flex size-10 sm:size-9 items-center justify-center rounded-lg border border-border bg-surface text-foreground hover:bg-surface-muted cursor-pointer transition-colors"
     >
       <span className="theme-icon-dark items-center justify-center">
         <Moon className="size-4" aria-hidden="true" />

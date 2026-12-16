@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 
@@ -39,6 +40,16 @@ export function GoogleAuthButton({
   orLabel: string;
   notConfiguredHint: string;
 }) {
+  const [redirecting, setRedirecting] = useState(false);
+
+  const handleGoogleSignIn = () => {
+    if (!enabled || redirecting) return;
+    setRedirecting(true);
+    void signIn("google", { callbackUrl }, { prompt: "select_account" }).catch(() => {
+      setRedirecting(false);
+    });
+  };
+
   return (
     <div className="space-y-3 pt-1">
       <div className="relative flex items-center justify-center text-xs text-foreground-muted">
@@ -50,14 +61,11 @@ export function GoogleAuthButton({
         type="button"
         variant="outline"
         size="lg"
+        loading={redirecting}
         disabled={!enabled}
         title={!enabled ? notConfiguredHint : undefined}
         className="w-full"
-        onClick={() => {
-          if (enabled) {
-            void signIn("google", { callbackUrl }, { prompt: "select_account" });
-          }
-        }}
+        onClick={handleGoogleSignIn}
       >
         <GoogleIcon />
         <span>{label}</span>

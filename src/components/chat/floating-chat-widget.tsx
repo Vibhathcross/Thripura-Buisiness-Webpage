@@ -257,7 +257,7 @@ export function FloatingChatWidget({ locale, labels }: { locale: AppLocale; labe
                 type="button"
                 aria-label={labels.minimizeLabel}
                 onClick={() => setOpen(false)}
-                className="inline-flex size-8 items-center justify-center rounded-md hover:bg-white/15 cursor-pointer"
+                className="inline-flex size-10 sm:size-8 items-center justify-center rounded-md hover:bg-white/15 cursor-pointer"
               >
                 <Minus className="size-4" aria-hidden="true" />
               </button>
@@ -265,7 +265,7 @@ export function FloatingChatWidget({ locale, labels }: { locale: AppLocale; labe
                 type="button"
                 aria-label={labels.closeLabel}
                 onClick={() => setOpen(false)}
-                className="inline-flex size-8 items-center justify-center rounded-md hover:bg-white/15 cursor-pointer"
+                className="inline-flex size-10 sm:size-8 items-center justify-center rounded-md hover:bg-white/15 cursor-pointer"
               >
                 <X className="size-4" aria-hidden="true" />
               </button>
