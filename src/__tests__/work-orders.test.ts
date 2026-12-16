@@ -38,6 +38,15 @@ describe("Service Bookings, Voice Notes, Work History & Payment Tracking", () =>
   it("enforces required mobileNumber & workNote while keeping copies, dueDate, and audio optional", () => {
     expect(
       createWorkOrderSchema.safeParse({
+        serviceId: null,
+        customServiceTitle: "School Diary & Flex Banner",
+        mobileNumber: "+91 9876543210",
+        workNote: "എനിക്ക് 200 സ്കൂൾ ഡയറികൾ കസ്റ്റം പ്രിന്റിംഗ് ചെയ്യണം.",
+      }).success,
+    ).toBe(true);
+
+    expect(
+      createWorkOrderSchema.safeParse({
         serviceId: "507f1f77bcf86cd799439011",
         mobileNumber: "123",
         workNote: "Print 500 brochures in Malayalam.",

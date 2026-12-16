@@ -8,6 +8,7 @@ import { routing, type AppLocale } from "@/i18n/routing";
 import { getPublicPortalData } from "@/lib/content/public-data";
 import { getAuthCtaState, getPortalUiLabels } from "@/lib/content/portal-labels";
 import { GuestCtaBanner, ServicesGrid } from "@/components/landing/portal-sections";
+import { ServiceWorkOrderForm } from "@/components/services/service-work-order";
 import { SkeletonCard } from "@/components/ui/skeleton";
 
 export async function generateMetadata({
@@ -26,7 +27,11 @@ export async function generateMetadata({
 
 async function ServicesContent({ locale }: { locale: AppLocale }) {
   await connection();
-  const [data, ctaState] = await Promise.all([getPublicPortalData(), getAuthCtaState(locale)]);
+  const [data, ctaState, tOrder] = await Promise.all([
+    getPublicPortalData(),
+    getAuthCtaState(locale),
+    getTranslations({ locale, namespace: "ServiceOrder" }),
+  ]);
   const { sectionLabels } = await getPortalUiLabels(locale, data, ctaState.heroPrimaryAction);
 
   return (
@@ -37,6 +42,54 @@ async function ServicesContent({ locale }: { locale: AppLocale }) {
         labels={sectionLabels}
         headingTag="h1"
       />
+
+      <section id="request-work" className="scroll-mt-24 space-y-4">
+        <ServiceWorkOrderForm
+          serviceId={null}
+          serviceTitle={tOrder("customFormTitle")}
+          locale={locale}
+          isAuthenticated={ctaState.isAuthenticated}
+          hasRegistered={ctaState.hasRegistered}
+          labels={{
+            formTitle: tOrder("customFormTitle"),
+            formSubtitle: tOrder("customFormSubtitle"),
+            customTitleLabel: tOrder("customTitleLabel"),
+            customTitlePlaceholder: tOrder("customTitlePlaceholder"),
+            noteLabel: tOrder("noteLabel"),
+            notePlaceholder: tOrder("notePlaceholder"),
+            mobileLabel: tOrder("mobileLabel"),
+            mobilePlaceholder: tOrder("mobilePlaceholder"),
+            mobileRequiredError: tOrder("mobileRequiredError"),
+            copiesLabel: tOrder("copiesLabel"),
+            copiesPlaceholder: tOrder("copiesPlaceholder"),
+            dueDateLabel: tOrder("dueDateLabel"),
+            paperSpecsLabel: tOrder("paperSpecsLabel"),
+            paperSpecsPlaceholder: tOrder("paperSpecsPlaceholder"),
+            voiceSectionLabel: tOrder("voiceSectionLabel"),
+            voiceSectionHelp: tOrder("voiceSectionHelp"),
+            startRecording: tOrder("startRecording"),
+            stopRecording: tOrder("stopRecording"),
+            recordingLive: tOrder("recordingLive", { duration: "{duration}" }),
+            reRecord: tOrder("reRecord"),
+            removeRecording: tOrder("removeRecording"),
+            micUnsupported: tOrder("micUnsupported"),
+            micDenied: tOrder("micDenied"),
+            attachLabel: tOrder("attachLabel"),
+            submitButton: tOrder("submitButton"),
+            submittingButton: tOrder("submittingButton"),
+            needInputError: tOrder("needInputError"),
+            sentTitle: tOrder("sentTitle"),
+            sentDesc: tOrder("sentDesc"),
+            viewDashboardButton: tOrder("viewDashboardButton"),
+            openChatButton: tOrder("openChatButton"),
+            sendAnotherButton: tOrder("sendAnotherButton"),
+            authNotice: tOrder("authNotice"),
+            signInToOrder: tOrder("signInToOrder"),
+            registerToOrder: tOrder("registerToOrder"),
+          }}
+        />
+      </section>
+
       <GuestCtaBanner cta={ctaState.ctaBanner} />
     </div>
   );

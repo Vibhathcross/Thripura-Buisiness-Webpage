@@ -163,12 +163,16 @@ export function ProfileWorkHistory({
                 <Card key={order.id} className="p-5 sm:p-6 space-y-4">
                   <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-3">
                     <div className="space-y-1 min-w-0">
-                      <Link
-                        href={`/services/${order.serviceId}`}
-                        className="text-base font-bold text-foreground hover:text-primary hover:underline"
-                      >
-                        {title}
-                      </Link>
+                      {order.serviceId ? (
+                        <Link
+                          href={`/services/${order.serviceId}`}
+                          className="text-base font-bold text-foreground hover:text-primary hover:underline"
+                        >
+                          {title}
+                        </Link>
+                      ) : (
+                        <span className="text-base font-bold text-foreground">{title}</span>
+                      )}
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-foreground-muted">
                         <span>
                           {labels.colSubmitted}: {formatDate(order.createdAt, locale)}

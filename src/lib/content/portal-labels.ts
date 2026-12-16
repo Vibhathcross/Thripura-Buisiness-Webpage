@@ -166,8 +166,8 @@ export async function getHomeAdvertisingProps(locale: AppLocale, data: PublicPor
       imageUrl: "/images/showcase-cards.jpg",
       title: tLanding("showcaseCardsTitle"),
       description: tLanding("showcaseCardsDesc"),
-      href: "/offers",
-      badge: tNav("offers"),
+      href: "/services#request-work",
+      badge: tNav("services"),
     },
     {
       id: "studio-packaging",

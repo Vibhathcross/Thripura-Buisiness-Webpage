@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+  BookmarkCheck,
   Calendar,
   CheckCircle2,
   ClipboardList,
@@ -382,8 +383,19 @@ export function WorkOrdersManager({ locale, labels }: { locale: AppLocale; label
     const isRecordingThis = recordingOrderId === order.id;
 
     return (
-      <Card key={order.id} className="p-5 sm:p-6 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-3">
+      <Card key={order.id} className="relative p-5 sm:p-6 space-y-4">
+        {order.serviceId ? (
+          <span className="absolute top-3 right-3 sm:top-4 sm:right-5 inline-flex items-center gap-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
+            <BookmarkCheck className="size-3 shrink-0" aria-hidden="true" />
+            <span>{labels.orderFromServiceBadge}</span>
+          </span>
+        ) : null}
+        <div
+          className={cn(
+            "flex flex-wrap items-start justify-between gap-3 border-b border-border pb-3",
+            order.serviceId && "pt-6 sm:pt-5",
+          )}
+        >
           <div className="space-y-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-base font-bold text-foreground">{serviceTitle}</h3>

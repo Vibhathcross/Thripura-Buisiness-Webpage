@@ -303,6 +303,7 @@ async function AdminContent({
     orderRemoveVoiceReply: tAdmin("orderRemoveVoiceReply"),
     orderUpdateButton: tAdmin("orderUpdateButton"),
     orderQuickConfirm: tAdmin("orderQuickConfirm"),
+    orderFromServiceBadge: tAdmin("orderFromServiceBadge"),
     orderStatusUpdated: tAdmin("orderStatusUpdated"),
     orderDeleteConfirm: tAdmin("orderDeleteConfirm"),
     orderStatusMap: {

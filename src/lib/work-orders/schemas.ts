@@ -23,7 +23,16 @@ export const WORK_ORDER_PAYMENT_STATUSES = ["unpaid", "partial", "paid"] as cons
 
 export const createWorkOrderSchema = z
   .object({
-    serviceId: z.string().regex(OBJECT_ID_REGEX, "Invalid service ID"),
+    serviceId: z.string().regex(OBJECT_ID_REGEX, "Invalid service ID").nullable().optional(),
+    customServiceTitle: z
+      .string()
+      .trim()
+      .max(180)
+      .refine((val) => !hasUnsafeControlChars(val, { allowNewlines: false }), {
+        message: "Service title contains unsupported control characters.",
+      })
+      .optional()
+      .default(""),
     mobileNumber: z
       .string()
       .trim()
@@ -94,7 +103,7 @@ export interface WorkOrderDto {
   userId: string;
   customerName?: string;
   customerEmail?: string;
-  serviceId: string;
+  serviceId: string | null;
   serviceTitle: { en: string; ml: string };
   mobileNumber: string;
   workNote: string;
@@ -125,7 +134,7 @@ export function serializeWorkOrder(
           customerEmail: customer.email ?? "",
         }
       : {}),
-    serviceId: doc.serviceId.toString(),
+    serviceId: doc.serviceId ? doc.serviceId.toString() : null,
     serviceTitle: {
       en: doc.serviceTitle?.en ?? "",
       ml: doc.serviceTitle?.ml ?? "",

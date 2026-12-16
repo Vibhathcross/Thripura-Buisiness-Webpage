@@ -30,6 +30,8 @@ import { useToast } from "@/components/ui/toast";
 export interface ServiceWorkOrderLabels {
   formTitle: string;
   formSubtitle: string;
+  customTitleLabel?: string;
+  customTitlePlaceholder?: string;
   noteLabel: string;
   notePlaceholder: string;
   mobileLabel: string;
@@ -99,7 +101,7 @@ export function ServiceWorkOrderForm({
   hasRegistered,
   labels,
 }: {
-  serviceId: string;
+  serviceId?: string | null;
   serviceTitle: string;
   locale: AppLocale;
   isAuthenticated: boolean;
@@ -114,6 +116,7 @@ export function ServiceWorkOrderForm({
   const chunksRef = useRef<BlobPart[]>([]);
   const timerRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
 
+  const [customServiceTitle, setCustomServiceTitle] = useState("");
   const [mobileNumber, setMobileNumber] = useState("");
   const [workNote, setWorkNote] = useState("");
   const [copies, setCopies] = useState("");
@@ -318,6 +321,15 @@ export function ServiceWorkOrderForm({
       return;
     }
 
+    const trimmedCustomTitle = customServiceTitle.trim();
+    if (
+      trimmedCustomTitle.length > 180 ||
+      hasUnsafeControlChars(trimmedCustomTitle, { allowNewlines: false })
+    ) {
+      showToast("Custom job title must be under 180 single-line characters.", "error");
+      return;
+    }
+
     const cleanPhone = phoneResult.normalized;
 
     setSubmitting(true);
@@ -349,7 +361,9 @@ export function ServiceWorkOrderForm({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          serviceId,
+          ...(serviceId
+            ? { serviceId }
+            : { serviceId: null, customServiceTitle: trimmedCustomTitle }),
           mobileNumber: cleanPhone,
           workNote: trimmedNote,
           copies: parsedCopies,
@@ -364,6 +378,7 @@ export function ServiceWorkOrderForm({
       }
 
       setSentSuccess(true);
+      setCustomServiceTitle("");
       setWorkNote("");
       setCopies("");
       setDueDate("");
@@ -422,7 +437,7 @@ export function ServiceWorkOrderForm({
           <p className="text-sm text-foreground">{labels.authNotice}</p>
           <div className="flex flex-wrap gap-2.5">
             <Link
-              href={`/login?callbackUrl=${encodeURIComponent(`/services/${serviceId}`)}`}
+              href={`/login?callbackUrl=${encodeURIComponent(serviceId ? `/services/${serviceId}` : "/services#request-work")}`}
               className={buttonClassName({ variant: "accent", size: "md" })}
             >
               {labels.signInToOrder}
@@ -440,6 +455,18 @@ export function ServiceWorkOrderForm({
       ) : null}
 
       <form onSubmit={handleSubmit} className="space-y-5">
+        {!serviceId && labels.customTitleLabel ? (
+          <Input
+            type="text"
+            label={labels.customTitleLabel}
+            value={customServiceTitle}
+            onChange={(e) => setCustomServiceTitle(e.target.value)}
+            placeholder={labels.customTitlePlaceholder}
+            maxLength={180}
+            disabled={!isAuthenticated || submitting}
+          />
+        ) : null}
+
         <Input
           type="tel"
           autoComplete="tel"

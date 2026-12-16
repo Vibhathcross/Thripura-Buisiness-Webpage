@@ -10,7 +10,7 @@ export type WorkOrderPaymentStatus = "unpaid" | "partial" | "paid";
 export interface IWorkOrder {
   _id: Types.ObjectId;
   userId: Types.ObjectId;
-  serviceId: Types.ObjectId;
+  serviceId?: Types.ObjectId | null;
   serviceTitle: BilingualText;
   mobileNumber: string;
   workNote: string;
@@ -49,7 +49,8 @@ const workOrderSchema = new Schema<IWorkOrder>(
     serviceId: {
       type: Schema.Types.ObjectId,
       ref: "Service",
-      required: true,
+      required: false,
+      default: null,
     },
     serviceTitle: {
       type: bilingualRequiredSchema,

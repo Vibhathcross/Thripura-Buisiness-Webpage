@@ -50,26 +50,44 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: parsed.error }, { status: parsed.status });
   }
 
-  const { serviceId, mobileNumber, workNote, copies, dueDate, paperOrFinish, attachments } =
-    parsed.data;
+  const {
+    serviceId,
+    customServiceTitle,
+    mobileNumber,
+    workNote,
+    copies,
+    dueDate,
+    paperOrFinish,
+    attachments,
+  } = parsed.data;
   await connectDB();
 
-  const service = await ServiceModel.findOne({ _id: serviceId, active: { $eq: true } })
-    .select("_id title")
-    .maxTimeMS(5000)
-    .lean();
+  let resolvedServiceId = null as string | null;
+  let resolvedTitle = {
+    en: customServiceTitle.trim() || "Custom Printing Job Request",
+    ml: customServiceTitle.trim() || "കസ്റ്റം പ്രിന്റിംഗ് ജോലി അഭ്യർത്ഥന",
+  };
 
-  if (!service) {
-    return NextResponse.json({ error: "Service not found or inactive" }, { status: 404 });
+  if (serviceId) {
+    const service = await ServiceModel.findOne({ _id: serviceId, active: { $eq: true } })
+      .select("_id title")
+      .maxTimeMS(5000)
+      .lean();
+
+    if (!service) {
+      return NextResponse.json({ error: "Service not found or inactive" }, { status: 404 });
+    }
+    resolvedServiceId = service._id.toString();
+    resolvedTitle = {
+      en: service.title?.en ?? "",
+      ml: service.title?.ml ?? "",
+    };
   }
 
   const created = await WorkOrderModel.create({
     userId: authResult.user.id,
-    serviceId: service._id,
-    serviceTitle: {
-      en: service.title?.en ?? "",
-      ml: service.title?.ml ?? "",
-    },
+    serviceId: resolvedServiceId,
+    serviceTitle: resolvedTitle,
     mobileNumber,
     workNote,
     copies: typeof copies === "number" ? copies : null,
@@ -84,9 +102,9 @@ export async function POST(request: Request) {
   // Also record into the customer's private chat conversation so Admin sees real-time enquiry & audio/files
   const conv = await getOrCreateCustomerConversation(authResult.user.id);
   const serviceDisplay =
-    authResult.user.preferredLanguage === "ml" && service.title?.ml
-      ? service.title.ml
-      : service.title?.en || "Printing Service";
+    authResult.user.preferredLanguage === "ml" && resolvedTitle.ml
+      ? resolvedTitle.ml
+      : resolvedTitle.en || "Custom Printing Job Request";
   const metaParts = [
     `Mobile: ${mobileNumber}`,
     typeof copies === "number" ? `Copies: ${copies}` : "",

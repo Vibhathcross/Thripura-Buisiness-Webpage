@@ -148,6 +148,7 @@ export interface AdminLabels {
   orderRemoveVoiceReply: string;
   orderUpdateButton: string;
   orderQuickConfirm: string;
+  orderFromServiceBadge: string;
   orderStatusUpdated: string;
   orderDeleteConfirm: string;
   orderStatusMap: Record<WorkOrderStatus, string>;
