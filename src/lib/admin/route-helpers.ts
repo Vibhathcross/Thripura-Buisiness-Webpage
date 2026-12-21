@@ -52,7 +52,7 @@ export async function handleAdminCrudCreate<
   model: Model<TDoc>,
   targetType: AuditEntryInput["targetType"],
   action: string,
-  mapData: (parsed: z.infer<TSchema>) => Record<string, unknown>,
+  mapData: (parsed: z.infer<TSchema>) => Record<string, unknown> | Promise<Record<string, unknown>>,
   serialize: (doc: TDoc) => Record<string, unknown>,
 ): Promise<NextResponse> {
   const guard = await guardAdminMutation(request);
@@ -63,7 +63,8 @@ export async function handleAdminCrudCreate<
     return NextResponse.json({ error: parsed.error }, { status: parsed.status });
   }
 
-  const created = (await model.create(mapData(parsed.data) as never)) as TDoc;
+  const docData = await mapData(parsed.data);
+  const created = (await model.create(docData as never)) as TDoc;
   revalidatePublicPortal();
   await logAdminAction({
     user: guard.user,

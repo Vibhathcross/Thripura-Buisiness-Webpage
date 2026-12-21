@@ -21,21 +21,21 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  await connectDB();
-  const lastBanner = await BannerModel.findOne({})
-    .sort({ order: -1 })
-    .select("order")
-    .maxTimeMS(5000)
-    .lean();
-  const nextOrder = (lastBanner?.order ?? -1) + 1;
-
   return handleAdminCrudCreate(
     request,
     bannerCreateSchema,
     BannerModel,
     "banner",
     "banner.create",
-    (data) => ({ ...data, order: nextOrder }),
+    async (data) => {
+      const lastBanner = await BannerModel.findOne({})
+        .sort({ order: -1 })
+        .select("order")
+        .maxTimeMS(5000)
+        .lean();
+      const nextOrder = (lastBanner?.order ?? -1) + 1;
+      return { ...data, order: nextOrder };
+    },
     (doc) => serializeBanner(doc) as unknown as Record<string, unknown>,
   );
 }

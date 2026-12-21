@@ -13,11 +13,18 @@ export const chatAttachmentInputSchema = z
       .trim()
       .max(600)
       .refine(
-        (val) =>
-          !hasUnsafeControlChars(val, { allowNewlines: false }) &&
-          sanitizeExternalUrl(val) !== null,
+        (val) => {
+          if (hasUnsafeControlChars(val, { allowNewlines: false })) return false;
+          const safe = sanitizeExternalUrl(val);
+          if (!safe) return false;
+          try {
+            return new URL(safe).hostname === "res.cloudinary.com";
+          } catch {
+            return false;
+          }
+        },
         {
-          message: "Attachment URL must use https://",
+          message: "Attachment URL must be a valid Cloudinary https:// URL",
         },
       ),
     cloudinaryPublicId: z
