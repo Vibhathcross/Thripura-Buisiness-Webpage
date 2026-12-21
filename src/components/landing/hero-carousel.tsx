@@ -117,8 +117,8 @@ export function HeroCarousel({
   if (banners.length === 0) {
     return (
       <section className="relative overflow-hidden border-b border-border bg-gradient-to-br from-[#0f2942] via-[#163a5f] to-[#081523] text-white">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 grid gap-8 lg:grid-cols-12 items-center">
-          <div className="lg:col-span-6 space-y-5 thripura-reveal">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+          <div className="max-w-3xl space-y-5 thripura-reveal">
             <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-200">
               <Printer className="size-3.5" aria-hidden="true" />
               <span>{labels.badgeText}</span>
@@ -146,19 +146,6 @@ export function HeroCarousel({
                 <span>{labels.secondaryActionLabel}</span>
                 <ArrowRight className="size-4 opacity-80" aria-hidden="true" />
               </Link>
-            </div>
-          </div>
-
-          <div className="lg:col-span-6">
-            <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-black/25 shadow-2xl aspect-video">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/showcase-offset.jpg"
-                alt={labels.businessName}
-                fetchPriority="high"
-                className="h-full w-full object-cover"
-              />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#081523]/40 via-transparent to-amber-500/10" />
             </div>
           </div>
         </div>

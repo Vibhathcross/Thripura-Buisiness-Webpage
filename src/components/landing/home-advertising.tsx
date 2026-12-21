@@ -91,6 +91,8 @@ export function HomeAdvertisingGallery({
   cards: ShowcaseCardData[];
   learnMoreLabel: string;
 }) {
+  if (cards.length === 0) return null;
+
   return (
     <section className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 sm:pt-14 lg:px-8 space-y-6">
       <div className="space-y-1.5 thripura-reveal">

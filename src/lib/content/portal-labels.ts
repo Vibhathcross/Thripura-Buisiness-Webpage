@@ -76,12 +76,15 @@ export async function getPortalUiLabels(
   return { heroLabels, sectionLabels };
 }
 
-export async function getPortalOverviewItems(locale: AppLocale): Promise<OverviewSectionItem[]> {
+export async function getPortalOverviewItems(
+  locale: AppLocale,
+  data?: Pick<PublicPortalData, "offers" | "events">,
+): Promise<OverviewSectionItem[]> {
   const tLanding = await getTranslations({ locale, namespace: "Landing" });
   const tContact = await getTranslations({ locale, namespace: "Contact" });
   const tCommon = await getTranslations({ locale, namespace: "Common" });
 
-  return [
+  const items: OverviewSectionItem[] = [
     {
       href: "/services",
       title: tLanding("servicesTitle"),
@@ -89,28 +92,37 @@ export async function getPortalOverviewItems(locale: AppLocale): Promise<Overvie
       ctaLabel: tCommon("learnMore"),
       icon: "services",
     },
-    {
+  ];
+
+  if (!data || data.offers.length > 0) {
+    items.push({
       href: "/offers",
       title: tLanding("offersTitle"),
       subtitle: tLanding("offersSubtitle"),
       ctaLabel: tCommon("learnMore"),
       icon: "offers",
-    },
-    {
+    });
+  }
+
+  if (!data || data.events.length > 0) {
+    items.push({
       href: "/events",
       title: tLanding("eventsTitle"),
       subtitle: tLanding("eventsSubtitle"),
       ctaLabel: tCommon("learnMore"),
       icon: "events",
-    },
-    {
-      href: "/contact",
-      title: tContact("title"),
-      subtitle: tContact("subtitle"),
-      ctaLabel: tCommon("learnMore"),
-      icon: "contact",
-    },
-  ];
+    });
+  }
+
+  items.push({
+    href: "/contact",
+    title: tContact("title"),
+    subtitle: tContact("subtitle"),
+    ctaLabel: tCommon("learnMore"),
+    icon: "contact",
+  });
+
+  return items;
 }
 
 export async function getHomeAdvertisingProps(locale: AppLocale, data: PublicPortalData) {
@@ -123,17 +135,9 @@ export async function getHomeAdvertisingProps(locale: AppLocale, data: PublicPor
       ? data.settings.marqueeTexts[locale]
       : data.settings.marqueeTexts.en;
 
-  const marqueePhrases =
-    adminPhrases && adminPhrases.length > 0
-      ? adminPhrases
-      : [
-          tLanding("defaultMarquee1"),
-          tLanding("defaultMarquee2"),
-          tLanding("defaultMarquee3"),
-          tLanding("defaultMarquee4"),
-        ];
+  const marqueePhrases = (adminPhrases ?? []).map((p) => p.trim()).filter(Boolean);
 
-  const dynamicCards: ShowcaseCardData[] = [
+  const showcaseCards: ShowcaseCardData[] = [
     ...data.offers.slice(0, 2).map((o) => ({
       id: `offer-${o.id}`,
       imageUrl: o.imageUrl,
@@ -147,39 +151,18 @@ export async function getHomeAdvertisingProps(locale: AppLocale, data: PublicPor
       imageUrl: s.imageUrl,
       title: pickLocalized(s.title, locale),
       description: pickLocalized(s.description, locale) || tLanding("servicesSubtitle"),
-      href: "/services",
+      href: `/services/${s.id}`,
       badge: tNav("services"),
     })),
-  ];
-
-  const fallbackCards: ShowcaseCardData[] = [
-    {
-      id: "studio-offset",
-      imageUrl: "/images/showcase-offset.jpg",
-      title: tLanding("showcaseOffsetTitle"),
-      description: tLanding("showcaseOffsetDesc"),
-      href: "/services",
-      badge: tNav("services"),
-    },
-    {
-      id: "studio-cards",
-      imageUrl: "/images/showcase-cards.jpg",
-      title: tLanding("showcaseCardsTitle"),
-      description: tLanding("showcaseCardsDesc"),
-      href: "/services#request-work",
-      badge: tNav("services"),
-    },
-    {
-      id: "studio-packaging",
-      imageUrl: "/images/showcase-packaging.jpg",
-      title: tLanding("showcasePackagingTitle"),
-      description: tLanding("showcasePackagingDesc"),
+    ...data.events.slice(0, 2).map((ev) => ({
+      id: `event-${ev.id}`,
+      imageUrl: ev.imageUrl,
+      title: pickLocalized(ev.title, locale),
+      description: pickLocalized(ev.description, locale) || tLanding("eventsSubtitle"),
       href: "/events",
       badge: tNav("events"),
-    },
-  ];
-
-  const showcaseCards = [...dynamicCards, ...fallbackCards].slice(0, 3);
+    })),
+  ].slice(0, 6);
 
   return {
     marqueePhrases,
@@ -190,6 +173,18 @@ export async function getHomeAdvertisingProps(locale: AppLocale, data: PublicPor
     showcaseSubtitle: tLanding("showcaseSubtitle"),
     learnMoreLabel: tCommon("learnMore"),
     showcaseCards,
+  };
+}
+
+export async function getHowItWorksProps(locale: AppLocale) {
+  const tLanding = await getTranslations({ locale, namespace: "Landing" });
+  return {
+    title: tLanding("howItWorksTitle"),
+    steps: [
+      { title: tLanding("step1Title"), description: tLanding("step1Desc") },
+      { title: tLanding("step2Title"), description: tLanding("step2Desc") },
+      { title: tLanding("step3Title"), description: tLanding("step3Desc") },
+    ],
   };
 }
 
@@ -217,15 +212,15 @@ export async function getAuthCtaState(locale: AppLocale): Promise<AuthCtaState> 
       hasRegistered: true,
       heroPrimaryAction: {
         label: tLanding("enquireWork"),
-        href: "/dashboard",
+        href: "/services#request-work",
       },
       ctaBanner: {
         title: tLanding("authedPromptTitle"),
         subtitle: tLanding("authedPromptSubtitle"),
         primaryLabel: tLanding("enquireWork"),
-        primaryHref: "/dashboard",
-        secondaryLabel: tNav("contact"),
-        secondaryHref: "/contact",
+        primaryHref: "/services#request-work",
+        secondaryLabel: tNav("dashboard"),
+        secondaryHref: "/dashboard",
       },
     };
   }

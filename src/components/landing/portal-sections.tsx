@@ -498,12 +498,24 @@ export interface OverviewSectionItem {
   icon: "services" | "offers" | "events" | "contact";
 }
 
+export interface HowItWorksStep {
+  title: string;
+  description: string;
+}
+
+export interface HowItWorksProps {
+  title: string;
+  steps: HowItWorksStep[];
+}
+
 export function PortalOverviewCards({
   items,
   guestCta,
+  howItWorks,
 }: {
   items: OverviewSectionItem[];
   guestCta?: GuestCtaProps;
+  howItWorks?: HowItWorksProps;
 }) {
   const iconMap = {
     services: Sparkles,
@@ -512,9 +524,37 @@ export function PortalOverviewCards({
     contact: MessageCircle,
   } as const;
 
+  const gridColsClass =
+    items.length <= 2
+      ? "grid gap-6 sm:grid-cols-2"
+      : items.length === 3
+        ? "grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+        : "grid gap-6 sm:grid-cols-2 lg:grid-cols-4";
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 space-y-12">
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {howItWorks && howItWorks.steps.length > 0 ? (
+        <section className="space-y-4">
+          <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+            {howItWorks.title}
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {howItWorks.steps.map((step) => (
+              <div
+                key={step.title}
+                className="rounded-xl border border-border bg-surface p-5 shadow-xs space-y-1.5"
+              >
+                <h3 className="text-sm font-semibold text-foreground sm:text-base">{step.title}</h3>
+                <p className="text-sm text-foreground-secondary leading-relaxed">
+                  {step.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <div className={gridColsClass}>
         {items.map((item) => {
           const Icon = iconMap[item.icon];
           return (

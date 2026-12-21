@@ -8,6 +8,7 @@ import { getPublicPortalData } from "@/lib/content/public-data";
 import {
   getAuthCtaState,
   getHomeAdvertisingProps,
+  getHowItWorksProps,
   getPortalOverviewItems,
   getPortalUiLabels,
 } from "@/lib/content/portal-labels";
@@ -20,10 +21,11 @@ async function LandingContent({ locale }: { locale: AppLocale }) {
   await connection();
   const [data, ctaState] = await Promise.all([getPublicPortalData(), getAuthCtaState(locale)]);
 
-  const [{ heroLabels }, overviewItems, advertising] = await Promise.all([
+  const [{ heroLabels }, overviewItems, advertising, howItWorks] = await Promise.all([
     getPortalUiLabels(locale, data, ctaState.heroPrimaryAction),
-    getPortalOverviewItems(locale),
+    getPortalOverviewItems(locale, data),
     getHomeAdvertisingProps(locale, data),
+    getHowItWorksProps(locale),
   ]);
 
   return (
@@ -41,7 +43,11 @@ async function LandingContent({ locale }: { locale: AppLocale }) {
         cards={advertising.showcaseCards}
         learnMoreLabel={advertising.learnMoreLabel}
       />
-      <PortalOverviewCards items={overviewItems} guestCta={ctaState.ctaBanner} />
+      <PortalOverviewCards
+        items={overviewItems}
+        guestCta={ctaState.ctaBanner}
+        howItWorks={howItWorks}
+      />
     </div>
   );
 }
