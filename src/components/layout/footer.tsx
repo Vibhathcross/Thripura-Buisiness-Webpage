@@ -4,7 +4,6 @@ import { buttonClassName } from "@/components/ui/button";
 
 export interface FooterLabels {
   brandName: string;
-  description: string;
   quickLinks: string;
   home: string;
   services: string;
@@ -28,7 +27,6 @@ export function Footer({ labels }: { labels: FooterLabels }) {
               </span>
               <span className="text-base font-bold text-foreground">{labels.brandName}</span>
             </div>
-            <p className="text-sm text-foreground-secondary max-w-xs">{labels.description}</p>
           </div>
 
           <div className="space-y-3">

@@ -148,7 +148,6 @@ export default async function LocaleLayout({
             <Footer
               labels={{
                 brandName: tBrand("name"),
-                description: tFooter("description"),
                 quickLinks: tFooter("quickLinks"),
                 home: tNav("home"),
                 services: tNav("services"),
